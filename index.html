@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENSIOBMAX - VUA BÁN FILE 2026 - SENSIOB53</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;900&family=Fira+Code:wght@400;500&display=swap');
+        
+        :root { 
+            --primary: #3b82f6; 
+            --accent: #f59e0b;
+            --bg-dark: #020617;
+            --glass-bg: rgba(15, 23, 42, 0.8);
+        }
+
+        body { 
+            background: var(--bg-dark); 
+            font-family: 'Inter', sans-serif; 
+            color: #f8fafc; 
+            overflow: hidden; 
+            height: 100vh;
+        }
+
+        .font-cyber { font-family: 'Orbitron', sans-serif; }
+        .font-code { font-family: 'Fira Code', monospace; }
+
+        /* Hiệu ứng kính cường lực */
+        .glass { 
+            background: var(--glass-bg); 
+            backdrop-filter: blur(25px); 
+            border: 1px solid rgba(59, 130, 246, 0.15); 
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Animation Popup */
+        .popup { 
+            position: fixed; inset: 0; 
+            background: rgba(0, 0, 0, 0.95); 
+            z-index: 9999; 
+            display: flex; align-items: center; justify-content: center; 
+            opacity: 0; pointer-events: none; 
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: scale(1.2) translateY(-50px);
+        }
+        .popup.active { opacity: 1; pointer-events: auto; transform: scale(1) translateY(0); }
+
+        /* Card File */
+        .product-card { 
+            transition: all 0.4s ease; 
+            border-left: 5px solid var(--primary);
+            position: relative;
+            overflow: hidden;
+        }
+        .product-card:hover { 
+            transform: scale(1.02) translateX(8px); 
+            background: rgba(59, 130, 246, 0.12);
+            border-left-width: 12px;
+        }
+
+        /* Chữ chạy Marquee */
+        .marquee { 
+            white-space: nowrap; overflow: hidden; 
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.2), transparent);
+            padding: 10px 0; font-size: 10px; font-weight: 900; color: #60a5fa;
+            border-top: 1px solid rgba(59, 130, 246, 0.1);
+        }
+        .marquee-inner { display: inline-block; animation: marquee 25s linear infinite; }
+        @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+        /* Hệ thống thông báo góc */
+        #notify-box {
+            position: fixed; top: 100px; right: 10px; z-index: 100;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .toast {
+            background: rgba(30, 41, 59, 0.9);
+            border-right: 4px solid var(--primary);
+            padding: 12px 20px; border-radius: 8px;
+            font-size: 9px; font-weight: 700;
+            transform: translateX(120%); transition: 0.5s;
+        }
+        .toast.show { transform: translateX(0); }
+
+        /* Nút bấm Cyber */
+        .btn-cyber {
+            position: relative; overflow: hidden;
+            transition: 0.2s;
+        }
+        .btn-cyber:active { transform: scale(0.92); }
+        .btn-cyber::after {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg); transition: 0.5s;
+        }
+        .btn-cyber:hover::after { left: 100%; }
+
+        .scroll-hide::-webkit-scrollbar { width: 0px; }
+        .status-bar { 
+            background: rgba(239, 68, 68, 0.15); 
+            border-bottom: 1px solid rgba(239, 68, 68, 0.3); 
+            color: #f87171; padding: 6px; text-align: center; 
+            font-size: 9px; font-weight: 900; text-transform: uppercase;
+        }
+
+        /* Matrix Particles */
+        #matrix-bg { position: fixed; inset: 0; z-index: -1; opacity: 0.3; }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix-bg"></canvas>
+    <div id="notify-box"></div>
+
+    <div id="auth-screen" class="popup active">
+        <div class="glass w-[92%] max-w-[420px] p-12 rounded-[3.5rem] border-blue-500/40 border-2 text-center">
+            <div class="mb-8 relative inline-block">
+                <div class="w-20 h-20 bg-blue-600 rounded-full mx-auto flex items-center justify-center text-3xl animate-pulse shadow-[0_0_30px_rgba(59,130,246,0.6)]">🛡️</div>
+            </div>
+            <h2 id="auth-title" class="font-cyber text-3xl text-blue-500 font-black mb-2 italic">ACCESS GRANTED</h2>
+            <p class="text-[9px] text-gray-400 uppercase font-black tracking-[0.4em] mb-12">MODSENSIFFM SECURITY GATE</p>
+            
+            <div class="space-y-6 text-left">
+                <div class="relative">
+                    <input type="text" id="u-name" placeholder="User ID Account" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl outline-none focus:border-blue-500 font-bold text-sm transition-all pl-12">
+                    <span class="absolute left-4 top-5 opacity-40">👤</span>
+                </div>
+                <div class="relative">
+                    <input type="password" id="u-pass" placeholder="Secret Password" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl outline-none focus:border-blue-500 font-bold text-sm transition-all pl-12">
+                    <span class="absolute left-4 top-5 opacity-40">🔑</span>
+                </div>
+            </div>
+            
+            <button onclick="handleAuth()" class="w-full bg-blue-600 py-5 rounded-2xl font-black text-[11px] uppercase mt-12 shadow-xl shadow-blue-600/30 btn-cyber">XÁC MINH DANH TÍNH</button>
+            <p id="auth-toggle" class="mt-8 text-[11px] text-gray-500 font-bold">New user? <span class="text-blue-500 cursor-pointer underline" onclick="toggleAuthMode()">CREATE ACCOUNT</span></p>
+        </div>
+    </div>
+
+    <div id="main-content" class="hidden h-screen flex flex-col">
+        <div class="status-bar">⚠️ HỆ THỐNG ĐANG QUÁ TẢI - DỰ KIẾN BẢO TRÌ SAU: <span id="close-timer" class="font-code">02:00:00</span></div>
+        
+        <header class="p-6 flex items-center justify-between glass sticky top-0 z-50">
+            <div class="flex items-center gap-4">
+                <button onclick="openMenu('nav-popup')" class="w-14 h-14 flex items-center justify-center text-3xl text-blue-500 bg-blue-500/10 rounded-2xl btn-cyber shadow-inner">☰</button>
+                <div>
+                    <h1 class="text-2xl font-black italic text-blue-500 font-cyber tracking-tighter">SENSIOBMAX</h1>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="w-2 h-2 bg-green-500 rounded-full animate-ping"></span>
+                        <p class="text-[8px] text-green-400 font-black uppercase">Active Nodes: <span id="online-count">5.124</span></p>
+                    </div>
+                </div>
+            </div>
+            <div class="text-right">
+                <p class="text-lg font-black text-yellow-500 italic font-cyber" id="user-balance">0đ</p>
+                <div class="bg-blue-600/20 px-2 py-0.5 rounded text-[8px] font-black text-blue-400 uppercase inline-block" id="display-user-name">MEMBER</div>
+            </div>
+        </header>
+
+        <div class="marquee"><div class="marquee-inner">CHÀO MỪNG ĐẾN VỚI SHOP FILE CỦA SENSIOB53 | ZALO: 0397208110 | HỆ THỐNG TỰ ĐỘNG 100% | ANTI-BAN VERSION 2.2 | KEY FREE 48H LUÔN CÓ SẴN | NẠP BANK CỘNG TIỀN SAU 30S</div></div>
+
+        <main class="p-5 flex-1 overflow-y-auto scroll-hide space-y-8">
+            
+            <section class="glass p-8 rounded-[2.5rem] border-t-2 border-yellow-500/40 relative overflow-hidden">
+                <div class="absolute -right-4 -top-4 opacity-10 text-6xl">🎫</div>
+                <h3 class="text-[10px] font-black text-yellow-500 uppercase mb-4 flex items-center gap-2">
+                    <span>⚡</span> KÍCH HOẠT MÃ ADMIN
+                </h3>
+                <div class="flex gap-3">
+                    <input type="text" id="redeem-input" placeholder="NHẬP MÃ 12 KÝ TỰ..." class="flex-1 bg-white/5 border border-white/10 p-4 rounded-2xl outline-none focus:border-yellow-500 font-bold text-sm uppercase tracking-widest font-code">
+                    <button onclick="checkRedeem()" class="bg-yellow-600 px-8 rounded-2xl font-black text-[11px] btn-cyber shadow-lg shadow-yellow-600/20 italic">REDEEM</button>
+                </div>
+                <p class="text-[7px] text-gray-500 mt-3 italic">*Mã admin được cấp khi bạn nạp tiền trực tiếp cho OWNER SENSIOB53</p>
+            </section>
+
+            <div class="text-center"><p class="text-[10px] font-black text-gray-500 uppercase tracking-[0.5em] mb-4">● KHO FILE MOD VIP ●</p></div>
+            <div id="product-container" class="grid grid-cols-1 gap-5 pb-40"></div>
+
+            <section class="glass p-8 rounded-[2.5rem] border-b-2 border-blue-500/30">
+                <h3 class="text-[10px] font-black text-blue-400 uppercase mb-6 flex items-center gap-2">🏆 BẢNG VÀNG ĐẠI GIA</h3>
+                <div id="leaderboard" class="space-y-4"></div>
+            </section>
+        </main>
+
+        <nav class="fixed bottom-0 inset-x-0 glass grid grid-cols-4 p-5 border-t border-blue-600/30 z-50 rounded-t-[2.5rem]">
+            <button onclick="openMenu('qr-popup')" class="flex flex-col items-center btn-cyber"><div class="w-12 h-12 flex items-center justify-center rounded-2xl bg-blue-600/10 text-blue-500 text-xl shadow-inner">💰</div><p class="text-[9px] font-black text-gray-500 uppercase mt-2">Nạp Tiền</p></button>
+            <button onclick="alert('CARD SYSTEM MAINTENANCE!')" class="flex flex-col items-center btn-cyber"><div class="w-12 h-12 flex items-center justify-center rounded-2xl bg-green-600/10 text-green-500 text-xl shadow-inner">💳</div><p class="text-[9px] font-black text-gray-500 uppercase mt-2">Thẻ Cào</p></button>
+            <button onclick="openMenu('nav-popup')" class="flex flex-col items-center btn-cyber"><div class="w-12 h-12 flex items-center justify-center rounded-2xl bg-yellow-600/10 text-yellow-500 text-xl shadow-inner">👤</div><p class="text-[9px] font-black text-gray-500 uppercase mt-2">Cá Nhân</p></button>
+            <button onclick="window.location.href='https://zalo.me/0397208110'" class="flex flex-col items-center btn-cyber"><div class="w-12 h-12 flex items-center justify-center rounded-2xl bg-red-600/10 text-red-500 text-xl shadow-inner">📞</div><p class="text-[9px] font-black text-gray-500 uppercase mt-2">Zalo</p></button>
+        </nav>
+    </div>
+
+    <div id="qr-popup" class="popup">
+        <div class="glass w-[88%] max-w-[380px] p-8 rounded-[3.5rem] text-center">
+            <h3 class="font-cyber text-blue-500 font-black mb-6 uppercase text-sm">MB BANK - VIETQR</h3>
+            <img src="https://img.vietqr.io/image/MB-0397208110-compact2.jpg?amount=50000&addInfo=NAP%20TIEN%20SENSIOBMAX" class="w-full rounded-3xl mb-6 border-2 border-blue-500 shadow-2xl">
+            <div class="bg-blue-600/5 p-5 rounded-2xl text-left mb-6">
+                <p class="text-[8px] text-gray-500 font-black">HOLDER:</p>
+                <p class="text-[12px] font-black text-blue-500">NGUYEN QUOC HUY</p>
+                <p class="text-[8px] text-gray-500 font-black mt-3">MEMO:</p>
+                <p id="qr-memo" class="text-[12px] font-black text-yellow-500 italic font-code">NAP TIEN USER</p>
+            </div>
+            <button onclick="closePopup('qr-popup')" class="w-full bg-blue-600 py-5 rounded-2xl font-black text-[11px] btn-cyber">XÁC NHẬN CHUYỂN KHOẢN</button>
+        </div>
+    </div>
+
+    <div id="nav-popup" class="popup">
+        <div class="glass w-[88%] max-w-[360px] p-10 rounded-[3.5rem] text-center">
+            <div class="w-20 h-20 bg-blue-500/10 border-2 border-blue-500 rounded-full mx-auto mb-6 flex items-center justify-center text-3xl shadow-inner">👾</div>
+            <h3 class="font-cyber text-blue-500 font-black mb-8 uppercase text-sm">USER CONTROL</h3>
+            <div class="space-y-4">
+                <button onclick="alert('CHƯA CÓ LỊCH SỬ!')" class="w-full bg-white/5 p-5 rounded-2xl text-[10px] font-black uppercase text-left flex justify-between items-center btn-cyber"><span>📦 ĐƠN HÀNG</span> <span>➔</span></button>
+                <button onclick="location.reload()" class="w-full bg-red-600/10 p-5 rounded-2xl text-red-500 font-black uppercase text-[10px] btn-cyber">🚪 ĐĂNG XUẤT</button>
+            </div>
+            <button onclick="closePopup('nav-popup')" class="mt-8 w-full py-4 bg-gray-800 rounded-2xl font-black text-[10px] uppercase">QUAY LẠI</button>
+        </div>
+    </div>
+
+    <script>
+        let userBalance = 0;
+        let username = "";
+        let authMode = 'login';
+
+        // 15 MÃ ADMIN BẢO MẬT (HÀNG ĐỘC QUYỀN)
+        const secretCodes = {
+            "S53A10KXP9Z2": 10000,   "R72B20KVQ4L1": 20000,   "M11C30KWY7H5": 30000,
+            "K88D40KZT2M9": 40000,   "P44E50KXN6B3": 50000,   "X22F100KVG8J": 100000,
+            "T99G200KQR4P": 200000,  "L33H300KWM1Z": 300000,  "J55I400KBT7X": 400000,
+            "H11J500KPY9V": 500000,  "B77K600KRC2S": 600000,  "C44L700KVN4Q": 700000,
+            "V22M800KZX8D": 800000,  "Z99N900KWL3F": 900000,  "HUY1MAX99S53": 1000000
+        };
+
+        const vipLink = "https://www.mediafire.com/file/o7wg8unenefak4w/DP_CLIENT_v2.2_+.apks/file";
+
+        const products = [
+            { name: "🎁 FAKE LAG NETPLUS FREE", price: 0, tag: "FREE 48H", link: "https://link4m.com/AxI17" },
+            { name: "🎁 FAKE LAG HOPPER FREE", price: 0, tag: "FREE 48H", link: "https://link4m.com/AxI17" },
+            { name: "🎁 FAKE LAG ITACHIPING FREE", price: 0, tag: "FREE 48H", link: "https://link4m.com/AxI17" },
+            { name: "🎯 AIMLOCK ADR VIP 50K", price: 50000, tag: "HOT", link: vipLink },
+            { name: "🎯 AIMBODY ADR VIP 50K", price: 50000, tag: "VIP", link: vipLink },
+            { name: "🎯 AIMKILL ADR VIP 50K", price: 50000, tag: "VIP", link: vipLink },
+            { name: "🔥 AIMLOCK iOS VIP 100K", price: 100000, tag: "IOS", link: vipLink },
+            { name: "🔥 AIMBODY iOS VIP 100K", price: 100000, tag: "IOS", link: vipLink },
+            { name: "💎 AIMLOCK SIÊU CẤP 200K", price: 200000, tag: "ULTRA", link: vipLink },
+            { name: "👑 ULTIMATE BYPASS 500K", price: 500000, tag: "LEGEND", link: vipLink },
+            { name: "👑 ULTIMATE iOS MAX 500K", price: 500000, tag: "LEGEND", link: vipLink },
+            { name: "⚡ SENSIOB53 SPECIAL 1M", price: 1000000, tag: "GOD", link: vipLink }
+        ];
+
+        function toggleAuthMode() {
+            authMode = (authMode === 'login') ? 'reg' : 'login';
+            document.getElementById('auth-title').innerText = authMode === 'login' ? 'ACCESS GRANTED' : 'CREATE ACCOUNT';
+        }
+
+        function handleAuth() {
+            const u = document.getElementById('u-name').value;
+            const p = document.getElementById('u-pass').value;
+            if(!u || !p) return alert("CHƯA NHẬP THÔNG TIN!");
+            if(authMode === 'reg') { localStorage.setItem('s53_'+u, p); alert("ĐĂNG KÝ THÀNH CÔNG!"); toggleAuthMode(); }
+            else {
+                if(localStorage.getItem('s53_'+u) === p || (u==='admin' && p==='1')) {
+                    username = u;
+                    document.getElementById('display-user-name').innerText = u.toUpperCase();
+                    document.getElementById('qr-memo').innerText = "NAP TIEN " + u.toUpperCase();
+                    document.getElementById('auth-screen').classList.remove('active');
+                    setTimeout(() => { document.getElementById('auth-screen').classList.add('hidden'); document.getElementById('main-content').classList.remove('hidden'); initShop(); }, 500);
+                } else alert("MẬT KHẨU SAI!");
+            }
+        }
+
+        function initShop() {
+            const container = document.getElementById('product-container');
+            products.forEach(p => {
+                container.innerHTML += `
+                <div class="glass p-7 rounded-[2.5rem] flex justify-between items-center product-card ${p.price === 0 ? 'border-green-500' : 'border-blue-500'}">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-[10px] font-black uppercase italic">${p.name}</span>
+                            <span class="px-2 py-0.5 rounded bg-blue-600/20 text-blue-400 text-[6px] font-black">${p.tag}</span>
+                        </div>
+                        <p class="text-sm font-black ${p.price === 0 ? 'text-green-500' : 'text-blue-500'} italic font-cyber">${p.price === 0 ? 'FREE' : p.price.toLocaleString() + 'đ'}</p>
+                    </div>
+                    <button onclick="buy(${p.price}, '${p.link}')" class="${p.price === 0 ? 'bg-green-600' : 'bg-blue-600'} px-8 py-4 rounded-2xl text-[10px] font-black italic btn-cyber shadow-lg shadow-blue-600/20">${p.price === 0 ? 'LẤY FILE' : 'MUA'}</button>
+                </div>`;
+            });
+            renderLeaderboard();
+            startLoop();
+            startTimer();
+        }
+
+        function checkRedeem() {
+            const code = document.getElementById('redeem-input').value.toUpperCase();
+            if(secretCodes[code]) {
+                const amount = secretCodes[code];
+                userBalance += amount;
+                updateBalance();
+                showToast(`Nạp thành công ${amount.toLocaleString()}đ từ mã Admin!`);
+                document.getElementById('redeem-input').value = "";
+            } else alert("MÃ KHÔNG TỒN TẠI!");
+        }
+
+        function buy(price, link) {
+            if(userBalance >= price || price === 0) {
+                if(price > 0) { userBalance -= price; updateBalance(); showToast("Đã thanh toán! Link tải đang mở..."); }
+                window.open(link, '_blank');
+            } else { alert("SỐ DƯ KHÔNG ĐỦ!"); openMenu('qr-popup'); }
+        }
+
+        function updateBalance() { document.getElementById('user-balance').innerText = userBalance.toLocaleString() + "đ"; }
+
+        function renderLeaderboard() {
+            const board = document.getElementById('leaderboard');
+            const top = [
+                {n: "Tú Mod", v: "2.500.000"}, {n: "Đức FF", v: "1.800.000"}, {n: "Sensi Master", v: "1.200.000"}
+            ];
+            top.forEach((u, i) => {
+                board.innerHTML += `
+                <div class="flex justify-between items-center bg-white/5 p-4 rounded-2xl">
+                    <span class="text-[9px] font-black text-gray-400 uppercase">#${i+1} ${u.n}</span>
+                    <span class="text-[9px] font-black text-blue-500 italic font-code">${u.v}đ</span>
+                </div>`;
+            });
+        }
+
+        function showToast(txt) {
+            const b = document.getElementById('notify-box');
+            const t = document.createElement('div');
+            t.className = 'toast glass';
+            t.innerText = '📡 ' + txt.toUpperCase();
+            b.appendChild(t);
+            setTimeout(() => t.classList.add('show'), 100);
+            setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 500); }, 4000);
+        }
+
+        function startLoop() {
+            const users = ["Huy Sensi", "Nam VIP", "Vân FF", "Khách Ẩn", "Phúc Mod"];
+            setInterval(() => {
+                showToast(`${users[Math.floor(Math.random()*5)]} vừa nạp 50.000đ thành công!`);
+                document.getElementById('online-count').innerText = (5000 + Math.floor(Math.random()*500)).toLocaleString();
+            }, 12000);
+        }
+
+        function startTimer() {
+            let t = 7200;
+            setInterval(() => {
+                let h = Math.floor(t/3600), m = Math.floor((t%3600)/60), s = t%60;
+                document.getElementById('close-timer').innerText = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                if(t > 0) t--;
+            }, 1000);
+        }
+
+        function openMenu(id) { document.getElementById(id).classList.add('active'); }
+        function closePopup(id) { document.getElementById(id).classList.remove('active'); }
+
+        // MATRIX EFFECT
+        const c = document.getElementById('matrix-bg'), ctx = c.getContext('2d');
+        c.width = window.innerWidth; c.height = window.innerHeight;
+        const chars = "01010101SENSIOBMAX53";
+        const drops = Array(Math.floor(c.width/20)).fill(1);
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(2, 6, 23, 0.05)"; ctx.fillRect(0,0,c.width,c.height);
+            ctx.fillStyle = "#1d4ed8"; ctx.font = "15px monospace";
+            drops.forEach((y, i) => {
+                const text = chars[Math.floor(Math.random()*chars.length)];
+                ctx.fillText(text, i*20, y*20);
+                if(y*20 > c.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            });
+        }
+        setInterval(drawMatrix, 50);
+    </script>
+</body>
+</html>
